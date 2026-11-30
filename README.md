@@ -6,7 +6,12 @@ Aqui ficam:
 
 - o **formato** do catálogo de políticas e dos arquivos que circulam (`schemas/`);
 - as **checagens**, escritas em [Rego](https://www.openpolicyagent.org/docs/latest/policy-language/) para o OPA (`policy/`);
+- a **imposição** das regras com Terraform, um módulo por regra (`terraform/`);
 - um **exemplo completo** com uma org fictícia, a `acme` (`exemplos/acme/`).
+
+Cada regra tem dois modos: **auditar** (só lê e aponta o que está fora) e **impor** (o
+Terraform configura a org para ficar conforme). O catálogo diz o modo de hoje (`modo.atual`)
+e aonde se quer chegar (`modo.alvo`).
 
 As regras não dependem do Hermes. O Hermes só coleta o estado da org e chama o OPA;
 qualquer ferramenta (ou você, no terminal) pode avaliar as mesmas regras com `opa eval`.
@@ -48,21 +53,25 @@ opa eval --format raw -d policy -d exemplos/acme/catalogo.yml -i exemplos/acme/e
 
 ## Como rodar localmente
 
-Precisa do [OPA 1.x](https://github.com/open-policy-agent/opa/releases) e, para validar os esquemas, do [uv](https://docs.astral.sh/uv/).
+Precisa do [OPA 1.x](https://github.com/open-policy-agent/opa/releases), do [uv](https://docs.astral.sh/uv/)
+(para validar os esquemas) e, para a pasta `terraform/`, do Terraform 1.17.x e do [tflint](https://github.com/terraform-linters/tflint).
 
 ```sh
 opa fmt --fail --diff policy   # formatação
 opa check --strict policy      # compila tudo (Rego v1)
 opa test policy -v             # testes
 make exemplo                   # regera exemplos/acme/conformidade.json
+make tfvars-exemplo            # regera exemplos/acme/terraform.tfvars.json
 make esquemas                  # valida os exemplos contra os esquemas
+make terraform                 # terraform fmt, validate, testes e tflint
 make tudo                      # tudo acima, na ordem do CI
 ```
 
-Se o `opa` não estiver no PATH: `make tudo OPA=/caminho/para/opa`.
+Se algum binário não estiver no PATH: `make tudo OPA=/caminho/opa TERRAFORM=/caminho/terraform TFLINT=/caminho/tflint`.
 
 O CI (`.github/workflows/ci.yml`, check **politicas**) roda os mesmos passos e falha se o
-`exemplos/acme/conformidade.json` commitado estiver diferente do gerado.
+`exemplos/acme/conformidade.json` ou o `exemplos/acme/terraform.tfvars.json` commitados
+estiverem diferentes dos gerados.
 
 ## Checagens disponíveis
 
@@ -109,7 +118,17 @@ Repositórios arquivados só entram em `lcy_archive`. Repositórios listados em
 
 O `policy/relatorio.rego` não muda: ele encontra a checagem pelo nome.
 
-## Próximos passos
+## Impor as regras (Terraform)
 
-Hoje as regras só **auditam** (leitura). A aplicação das regras (modo `impor`) virá
-depois, com Terraform, na pasta `terraform/`.
+As regras em `modo.atual: impor` são aplicadas com Terraform, na pasta [`terraform/`](terraform/README.md):
+um módulo por regra, uma composição em `terraform/raiz` e um gerador de `terraform.tfvars.json`
+a partir do catálogo (`policy/tfvars.rego`, `package hermes.terraform`).
+
+```sh
+echo '{"organizacao": "acme"}' | opa eval --format raw --stdin-input \
+  -d policy -d exemplos/acme/catalogo.yml 'data.hermes.terraform.tfvars_json'
+```
+
+O [README do Terraform](terraform/README.md) explica quais regras são cobertas e quais ficam
+fora (com o motivo), quem é dono do quê (Terraform x `hermes setup org`), como rodar o `plan`
+e como uma regra passa de `auditar` para `impor` (30 dias em auditar antes).

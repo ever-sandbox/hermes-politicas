@@ -107,7 +107,7 @@ regras:
     texto: A permissão base da org é a definida para a sua camada.
     verificacao: Configuração de permissão base da org.
     escopo: org
-    modo: {atual: auditar, alvo: impor}
+    modo: {atual: impor, alvo: impor}
     checagem: org_permissao_base
   - id: GOV-ORG-003
     dominio: ORG
@@ -127,7 +127,7 @@ regras:
     texto: Membros não podem fazer fork de repositórios privados.
     verificacao: Configuração de fork da org.
     escopo: org
-    modo: {atual: auditar, alvo: impor}
+    modo: {atual: impor, alvo: impor}
     checagem: org_fork_privados
   # --- Repositórios ---
   - id: GOV-REPO-001
@@ -261,7 +261,7 @@ regras:
     texto: O token padrão dos workflows começa com permissão só de leitura.
     verificacao: Permissão padrão do token na org.
     escopo: org
-    modo: {atual: auditar, alvo: impor}
+    modo: {atual: impor, alvo: impor}
     checagem: act_token
   # --- Tokens e deploy ---
   - id: GOV-TOK-003
