@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "coletado_em": "2026-11-30T12:00:00Z",
+  "org": {
+    "login": "acme",
+    "default_repository_permission": "read",
+    "members_can_create_repositories": false,
+    "members_can_create_private_repositories": false,
+    "members_can_create_internal_repositories": false,
+    "members_can_create_public_repositories": false,
+    "members_can_fork_private_repositories": true,
+    "owners": ["ana", "bia", "caio"],
+    "actions": {
+      "default_workflow_permissions": "write",
+      "can_approve_pull_request_reviews": false,
+      "allowed_actions": "selected",
+      "sha_pinning_required": null
+    }
+  },
+  "times": [
+    {"slug": "vendas-loja-devs", "nome": "vendas-loja-devs"},
+    {"slug": "vendas-loja-maintainers", "nome": "vendas-loja-maintainers"},
+    {"slug": "logistica-rotas-devs", "nome": "logistica-rotas-devs"},
+    {"slug": "plataforma", "nome": "Plataforma"}
+  ],
+  "pacotes": [
+    {"nome": "loja-api", "tipo": "container", "visibilidade": "private", "repositorio": "vendas-loja-api"},
+    {"nome": "rotas-utils", "tipo": "npm", "visibilidade": "internal", "repositorio": null}
+  ],
+  "repos": [
+    {
+      "nome": "vendas-loja-api",
+      "visibilidade": "private",
+      "arquivado": false,
+      "vazio": false,
+      "descricao": "API da loja",
+      "branch_padrao": "main",
+      "pushed_at": "2026-11-20T10:00:00Z",
+      "arquivos": {"readme": true, "codeowners": true, "gitignore": true},
+      "colaboradores_diretos": [],
+      "branches": ["main", "feature/carrinho", "fix/frete"],
+      "regras_branch_padrao": {
+        "pr_obrigatorio": true,
+        "aprovacoes": 1,
+        "code_owners": true,
+        "descarta_aprovacoes": true,
+        "conversas_resolvidas": true,
+        "bloqueia_force_push": true,
+        "bloqueia_exclusao": true,
+        "checks_obrigatorios": ["Hermes CI"]
+      },
+      "workflows": [
+        {"caminho": ".github/workflows/ci.yml", "usos": ["actions/checkout@11d5960a326750d5838078e36cf38b85af677262", "./.github/actions/build", "acme/eng/.github/workflows/ci.yml@hermes/v1.0.0"]}
+      ],
+      "environments": [{"nome": "prod", "revisores": 1}, {"nome": "dev", "revisores": 0}],
+      "seguranca": {"secret_scanning": true, "push_protection": true, "dependabot_alerts": true, "dependabot_security_updates": true}
+    },
+    {
+      "nome": "vendas-loja-front",
+      "visibilidade": "internal",
+      "arquivado": false,
+      "vazio": false,
+      "descricao": "Front da loja",
+      "branch_padrao": "main",
+      "pushed_at": "2026-11-28T15:30:00Z",
+      "arquivos": {"readme": true, "codeowners": false, "gitignore": true},
+      "colaboradores_diretos": ["fulano"],
+      "branches": ["main", "feature/vitrine", "teste-do-joao"],
+      "regras_branch_padrao": {
+        "pr_obrigatorio": true,
+        "aprovacoes": 1,
+        "code_owners": false,
+        "descarta_aprovacoes": false,
+        "conversas_resolvidas": false,
+        "bloqueia_force_push": true,
+        "bloqueia_exclusao": true,
+        "checks_obrigatorios": ["Hermes CI"]
+      },
+      "workflows": [
+        {"caminho": ".github/workflows/ci.yml", "usos": ["actions/checkout@11d5960a326750d5838078e36cf38b85af677262", "actions/setup-node@v4"]}
+      ],
+      "environments": [{"nome": "production", "revisores": 2}],
+      "seguranca": {"secret_scanning": true, "push_protection": true, "dependabot_alerts": true, "dependabot_security_updates": false}
+    },
+    {
+      "nome": "logistica-rotas-worker",
+      "visibilidade": "private",
+      "arquivado": false,
+      "vazio": false,
+      "descricao": "Calcula as rotas de entrega",
+      "branch_padrao": "main",
+      "pushed_at": "2026-10-02T08:00:00Z",
+      "arquivos": {"readme": true, "codeowners": true, "gitignore": true},
+      "colaboradores_diretos": [],
+      "branches": ["main", "hotfix/timeout"],
+      "regras_branch_padrao": {
+        "pr_obrigatorio": true,
+        "aprovacoes": 0,
+        "code_owners": false,
+        "descarta_aprovacoes": true,
+        "conversas_resolvidas": false,
+        "bloqueia_force_push": false,
+        "bloqueia_exclusao": true,
+        "checks_obrigatorios": []
+      },
+      "workflows": [
+        {"caminho": ".github/workflows/deploy.yml", "usos": ["actions/checkout@11d5960a326750d5838078e36cf38b85af677262", "terceiro/deploy-action@main", "docker://alpine:3.20"]}
+      ],
+      "environments": [{"nome": "prod", "revisores": 0}],
+      "seguranca": {"secret_scanning": false, "push_protection": false, "dependabot_alerts": false, "dependabot_security_updates": false}
+    },
+    {
+      "nome": "cross-infra-rede",
+      "visibilidade": "private",
+      "arquivado": false,
+      "vazio": false,
+      "descricao": "Infraestrutura de rede como código",
+      "branch_padrao": "main",
+      "pushed_at": "2026-06-15T12:00:00Z",
+      "arquivos": {"readme": true, "codeowners": true, "gitignore": true},
+      "colaboradores_diretos": [],
+      "branches": ["main"],
+      "regras_branch_padrao": {
+        "pr_obrigatorio": true,
+        "aprovacoes": 2,
+        "code_owners": true,
+        "descarta_aprovacoes": true,
+        "conversas_resolvidas": true,
+        "bloqueia_force_push": true,
+        "bloqueia_exclusao": true,
+        "checks_obrigatorios": ["Hermes CI", "plan"]
+      },
+      "workflows": [],
+      "environments": [],
+      "seguranca": {"secret_scanning": true, "push_protection": true, "dependabot_alerts": null, "dependabot_security_updates": null}
+    },
+    {
+      "nome": "velho_app",
+      "visibilidade": "public",
+      "arquivado": false,
+      "vazio": false,
+      "descricao": null,
+      "branch_padrao": "master",
+      "pushed_at": "2024-05-10T09:00:00Z",
+      "arquivos": {"readme": false, "codeowners": false, "gitignore": true},
+      "colaboradores_diretos": null,
+      "branches": ["master"],
+      "regras_branch_padrao": null,
+      "workflows": [],
+      "environments": [],
+      "seguranca": null
+    },
+    {
+      "nome": "logistica-antigo-api",
+      "visibilidade": "private",
+      "arquivado": true,
+      "vazio": false,
+      "descricao": "API antiga de logística (substituída)",
+      "branch_padrao": "master",
+      "pushed_at": "2023-01-20T10:00:00Z",
+      "arquivos": {"readme": true, "codeowners": false, "gitignore": true},
+      "colaboradores_diretos": [],
+      "branches": ["master"],
+      "regras_branch_padrao": null,
+      "workflows": [],
+      "environments": [],
+      "seguranca": null
+    },
+    {
+      "nome": ".github",
+      "visibilidade": "public",
+      "arquivado": false,
+      "vazio": false,
+      "descricao": "Perfil e modelos da org",
+      "branch_padrao": "main",
+      "pushed_at": "2025-03-01T10:00:00Z",
+      "arquivos": {"readme": true, "codeowners": false, "gitignore": false},
+      "colaboradores_diretos": [],
+      "branches": ["main"],
+      "regras_branch_padrao": null,
+      "workflows": [],
+      "environments": [],
+      "seguranca": null
+    }
+  ]
+}

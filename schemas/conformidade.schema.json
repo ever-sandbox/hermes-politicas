@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relatório de conformidade (conformidade.json)",
+  "description": "Saída de data.hermes.politicas.relatorio, gravada como veio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "gerado_em", "org", "politica", "resumo", "regras"],
+  "properties": {
+    "version": {"const": 1},
+    "gerado_em": {"type": "string", "format": "date-time"},
+    "org": {"type": "string", "minLength": 1},
+    "politica": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codigo", "versao"],
+      "properties": {
+        "codigo": {"type": "string", "minLength": 1},
+        "versao": {"type": "string", "minLength": 1}
+      }
+    },
+    "resumo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conforme", "parcial", "nao_conforme", "a_verificar", "nao_aplicavel"],
+      "properties": {
+        "conforme": {"$ref": "#/$defs/contagem"},
+        "parcial": {"$ref": "#/$defs/contagem"},
+        "nao_conforme": {"$ref": "#/$defs/contagem"},
+        "a_verificar": {"$ref": "#/$defs/contagem"},
+        "nao_aplicavel": {"$ref": "#/$defs/contagem"}
+      }
+    },
+    "regras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "motivo", "achados"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^GOV-[A-Z]+-[0-9]{3}$"},
+          "status": {"enum": ["conforme", "parcial", "nao_conforme", "a_verificar", "nao_aplicavel"]},
+          "motivo": {"type": ["string", "null"]},
+          "achados": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["alvo", "mensagem"],
+              "properties": {
+                "alvo": {"type": "string"},
+                "mensagem": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "contagem": {"type": "integer", "minimum": 0}
+  }
+}

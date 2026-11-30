@@ -1,0 +1,3 @@
+# Catálogos reais ficam fora deste repositório público.
+*.local.yml
+local/

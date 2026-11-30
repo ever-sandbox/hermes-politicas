@@ -1,0 +1,339 @@
+# Catálogo de EXEMPLO da org fictícia "acme".
+# Catálogos reais (com dados internos) NÃO entram neste repositório: guarde-os em local privado.
+version: 1
+politica:
+  codigo: POL-ACME-GH-001
+  titulo: Política de uso do GitHub
+  versao: "1.0"
+  data: 2026-11-16
+parametros:
+  camada: green
+  camadas:
+    green: {permissao_base: read, visibilidades: [internal, private], criacao_por_membros: false, dias_sem_push: 365}
+    red: {permissao_base: none, visibilidades: [private], criacao_por_membros: false, dias_sem_push: 365}
+    sandbox: {permissao_base: none, visibilidades: [internal, private], criacao_por_membros: true, dias_sem_push: 180}
+    archive: {permissao_base: none, visibilidades: [private], criacao_por_membros: false, arquivados: true}
+  verticais: [vendas, logistica, cross]
+  tipos_repo: [api, front, mfe, worker, lib, infra, db, docs, tests]
+  nome_repo_max: 64
+  papeis_time: [devs, maintainers, admins, reviewers]
+  max_owners: 5
+  branch_padrao: main
+  aprovacoes_minimas: 1
+  checks_obrigatorios: []
+  prefixos_branch: [main, feature/, fix/, hotfix/, release/]
+  ambientes_producao: [prod, production, producao]
+  excecoes_repos: [.github]
+dominios:
+  - {id: IAM, nome: Identidade e acesso}
+  - {id: ORG, nome: Organizações}
+  - {id: REPO, nome: Repositórios}
+  - {id: BR, nome: Branches e pull requests}
+  - {id: SEC, nome: Segurança do código}
+  - {id: ACT, nome: GitHub Actions}
+  - {id: PKG, nome: Pacotes}
+  - {id: LCY, nome: Ciclo de vida}
+  - {id: TOK, nome: Tokens e deploy}
+  - {id: AUD, nome: Auditoria}
+  - {id: EXC, nome: Exceções}
+regras:
+  # --- Identidade e acesso ---
+  - id: GOV-IAM-001
+    dominio: IAM
+    titulo: Login único
+    nivel: DEVE
+    porque: Quem sai da empresa perde o acesso ao GitHub no mesmo momento.
+    texto: Todo acesso às organizações usa o login único (SSO) da empresa.
+    verificacao: Configuração de SSO da enterprise.
+    escopo: enterprise
+    modo: {atual: auditar, alvo: impor}
+    checagem: null
+  - id: GOV-IAM-002
+    dominio: IAM
+    titulo: Acesso por time
+    nivel: DEVE
+    porque: Dar acesso por time facilita saber quem pode o quê e tirar acessos.
+    texto: Repositórios não têm colaboradores diretos; o acesso é dado a times.
+    verificacao: Lista de colaboradores diretos de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: iam_colaboradores_diretos
+  - id: GOV-IAM-003
+    dominio: IAM
+    titulo: Nome dos times
+    nivel: DEVE
+    porque: Um nome padronizado diz de quem é o time e qual o papel dele.
+    texto: Times seguem o padrão <vertical>-<produto>-<papel>.
+    verificacao: Nome (slug) de cada time da org.
+    escopo: org
+    modo: {atual: auditar, alvo: auditar}
+    checagem: iam_nome_times
+  - id: GOV-IAM-004
+    dominio: IAM
+    titulo: Revisão de acessos
+    nivel: DEVE
+    porque: Acessos esquecidos são uma porta aberta.
+    texto: Os responsáveis revisam os membros dos times a cada seis meses.
+    verificacao: Registro da revisão feita pelos responsáveis.
+    escopo: processo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: null
+  - id: GOV-IAM-005
+    dominio: IAM
+    titulo: Poucos owners
+    nivel: DEVE
+    porque: Owner pode tudo na org; quanto menos gente, menor o risco.
+    texto: A org tem no máximo o número de owners definido nos parâmetros.
+    verificacao: Lista de owners da org.
+    escopo: org
+    modo: {atual: auditar, alvo: auditar}
+    checagem: iam_owners
+  # --- Organizações ---
+  - id: GOV-ORG-001
+    dominio: ORG
+    titulo: Organizações por camada
+    nivel: DEVE
+    porque: Separar organizações por finalidade deixa as regras claras para cada uma.
+    texto: Cada organização pertence a uma camada (green, red, sandbox ou archive).
+    verificacao: Cadastro de organizações da enterprise.
+    escopo: enterprise
+    modo: {atual: auditar, alvo: auditar}
+    checagem: null
+  - id: GOV-ORG-002
+    dominio: ORG
+    titulo: Permissão base
+    nivel: DEVE
+    porque: A permissão base vale para todos os membros; ela deve ser a menor possível.
+    texto: A permissão base da org é a definida para a sua camada.
+    verificacao: Configuração de permissão base da org.
+    escopo: org
+    modo: {atual: auditar, alvo: impor}
+    checagem: org_permissao_base
+  - id: GOV-ORG-003
+    dominio: ORG
+    titulo: Criação de repositórios
+    nivel: DEVE
+    porque: Repositórios criados sem controle viram bagunça e risco.
+    texto: Só administradores criam repositórios, salvo nas camadas que liberam.
+    verificacao: Configuração de criação de repositórios por membros.
+    escopo: org
+    modo: {atual: auditar, alvo: impor}
+    checagem: org_criacao_repos
+  - id: GOV-ORG-004
+    dominio: ORG
+    titulo: Sem fork de privados
+    nivel: DEVE
+    porque: Um fork pode tirar código privado do controle da org.
+    texto: Membros não podem fazer fork de repositórios privados.
+    verificacao: Configuração de fork da org.
+    escopo: org
+    modo: {atual: auditar, alvo: impor}
+    checagem: org_fork_privados
+  # --- Repositórios ---
+  - id: GOV-REPO-001
+    dominio: REPO
+    titulo: Padrão de nomenclatura
+    nivel: DEVE
+    porque: Pelo nome dá para saber de quem é o repositório e o que ele faz.
+    texto: Repositórios seguem <vertical>-<produto>-<componente>, em minúsculas e com hífens.
+    verificacao: Nome de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: repo_nome
+  - id: GOV-REPO-003
+    dominio: REPO
+    titulo: Arquivos básicos
+    nivel: DEVE
+    porque: Quem chega ao repositório entende o que é e sabe quem revisa.
+    texto: Todo repositório tem README, CODEOWNERS, .gitignore e descrição.
+    verificacao: Presença dos arquivos e da descrição.
+    escopo: repo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: repo_arquivos
+  - id: GOV-REPO-004
+    dominio: REPO
+    titulo: Branch padrão
+    nivel: DEVE
+    porque: Ferramentas e pessoas contam com o mesmo nome de branch principal.
+    texto: A branch padrão tem o nome definido nos parâmetros.
+    verificacao: Branch padrão de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: repo_branch_padrao
+  - id: GOV-REPO-005
+    dominio: REPO
+    titulo: Visibilidade
+    nivel: DEVE
+    porque: Código da empresa não fica aberto para a internet.
+    texto: Nenhum repositório é público; a visibilidade segue a camada da org.
+    verificacao: Visibilidade de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: repo_visibilidade
+  # --- Branches e pull requests ---
+  - id: GOV-BR-001
+    dominio: BR
+    titulo: Pull request com aprovação
+    nivel: DEVE
+    porque: Toda mudança é vista por mais alguém antes de entrar.
+    texto: A branch padrão só recebe mudanças por pull request aprovado; commits novos descartam aprovações antigas.
+    verificacao: Regras efetivas da branch padrão.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: br_protecao
+  - id: GOV-BR-002
+    dominio: BR
+    titulo: Histórico protegido
+    nivel: DEVE
+    porque: O histórico da branch principal não pode ser reescrito nem perdido.
+    texto: A branch padrão bloqueia force push e exclusão.
+    verificacao: Regras efetivas da branch padrão.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: br_force_push
+  - id: GOV-BR-003
+    dominio: BR
+    titulo: CI obrigatório
+    nivel: DEVE
+    porque: Nada entra quebrado na branch principal.
+    texto: O merge na branch padrão exige os checks obrigatórios verdes.
+    verificacao: Checks exigidos nas regras da branch padrão.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: br_checks
+  - id: GOV-BR-004
+    dominio: BR
+    titulo: Nome das branches
+    nivel: DEVERIA
+    porque: O nome da branch diz o tipo de mudança.
+    texto: Branches usam os prefixos combinados (feature/, fix/, hotfix/, release/).
+    verificacao: Lista de branches de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: br_nomes_branch
+  # --- Segurança ---
+  - id: GOV-SEC-001
+    dominio: SEC
+    titulo: Varredura de segredos
+    nivel: DEVE
+    porque: Senha ou chave no código vaza fácil.
+    texto: Secret scanning e push protection ficam ligados em todo repositório.
+    verificacao: Opções de segurança de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: sec_secret_scanning
+  - id: GOV-SEC-002
+    dominio: SEC
+    titulo: Alertas de dependências
+    nivel: DEVE
+    porque: Bibliotecas com falha conhecida precisam ser atualizadas.
+    texto: Os alertas do Dependabot ficam ligados em todo repositório.
+    verificacao: Configuração de alertas de vulnerabilidade.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: sec_dependabot
+  # --- GitHub Actions ---
+  - id: GOV-ACT-001
+    dominio: ACT
+    titulo: Actions aprovadas
+    nivel: DEVERIA
+    porque: Código de terceiros roda com acesso ao nosso código.
+    texto: Só são usadas actions de uma lista aprovada.
+    verificacao: Lista de actions permitidas da org.
+    escopo: org
+    modo: {atual: auditar, alvo: auditar}
+    checagem: null
+  - id: GOV-ACT-002
+    dominio: ACT
+    titulo: Actions fixadas por SHA
+    nivel: DEVE
+    porque: Uma tag pode ser trocada por outra versão; o SHA não.
+    texto: Actions e workflows de terceiros são referenciados pelo SHA completo do commit.
+    verificacao: Referências "uses" dos workflows de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: act_sha
+  - id: GOV-ACT-003
+    dominio: ACT
+    titulo: Token só leitura
+    nivel: DEVE
+    porque: Se um workflow for comprometido, o estrago fica limitado.
+    texto: O token padrão dos workflows começa com permissão só de leitura.
+    verificacao: Permissão padrão do token na org.
+    escopo: org
+    modo: {atual: auditar, alvo: impor}
+    checagem: act_token
+  # --- Tokens e deploy ---
+  - id: GOV-TOK-003
+    dominio: TOK
+    titulo: Aprovação para produção
+    nivel: DEVE
+    porque: Ninguém sobe para produção sozinho.
+    texto: Environments de produção exigem ao menos um revisor.
+    verificacao: Revisores dos environments de produção.
+    escopo: repo
+    modo: {atual: auditar, alvo: impor}
+    checagem: tok_ambiente_producao
+  # --- Pacotes ---
+  - id: GOV-PKG-001
+    dominio: PKG
+    titulo: Pacote com origem
+    nivel: DEVE
+    porque: Todo pacote publicado tem de ter dono e código conhecido.
+    texto: Cada pacote está ligado ao repositório que o publica.
+    verificacao: Repositório vinculado a cada pacote.
+    escopo: org
+    modo: {atual: auditar, alvo: auditar}
+    checagem: pkg_repositorio
+  # --- Ciclo de vida ---
+  - id: GOV-LCY-001
+    dominio: LCY
+    titulo: Arquivar inativos
+    nivel: DEVE
+    porque: Repositório abandonado acumula falhas sem ninguém ver.
+    texto: Repositórios sem push além do limite da camada são arquivados.
+    verificacao: Data do último push de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: lcy_inatividade
+  - id: GOV-LCY-003
+    dominio: LCY
+    titulo: Revisão de inativos
+    nivel: DEVERIA
+    porque: O dono decide se o repositório ainda faz sentido.
+    texto: Repositórios inativos são revisados pelo time dono antes de arquivar.
+    verificacao: Data do último push de cada repositório.
+    escopo: repo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: lcy_inatividade
+  - id: GOV-LCY-004
+    dominio: LCY
+    titulo: Org de arquivo
+    nivel: DEVE
+    porque: O que foi para o arquivo não muda mais e não fica exposto.
+    texto: Na org de arquivo, todo repositório está arquivado e privado.
+    verificacao: Situação e visibilidade dos repositórios da org de arquivo.
+    escopo: repo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: lcy_archive
+  # --- Auditoria e exceções ---
+  - id: GOV-AUD-001
+    dominio: AUD
+    titulo: Log de auditoria guardado
+    nivel: DEVE
+    porque: Sem registro não dá para investigar um incidente.
+    texto: O log de auditoria é enviado para um armazenamento da empresa.
+    verificacao: Configuração de envio do log de auditoria da enterprise.
+    escopo: enterprise
+    modo: {atual: auditar, alvo: auditar}
+    checagem: null
+  - id: GOV-EXC-001
+    dominio: EXC
+    titulo: Exceções registradas
+    nivel: DEVE
+    porque: Toda exceção tem motivo, dono e prazo.
+    texto: Exceções a esta política são pedidas, aprovadas e registradas com data de validade.
+    verificacao: Registro de exceções aprovadas.
+    escopo: processo
+    modo: {atual: auditar, alvo: auditar}
+    checagem: null

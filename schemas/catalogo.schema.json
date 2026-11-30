@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catálogo de políticas (catalogo.yml)",
+  "description": "Política escrita por humanos: dados da política, parâmetros livres, domínios e regras.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "politica", "parametros", "dominios", "regras"],
+  "properties": {
+    "version": {"const": 1},
+    "politica": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codigo", "titulo", "versao", "data"],
+      "properties": {
+        "codigo": {"type": "string", "minLength": 1},
+        "titulo": {"type": "string", "minLength": 1},
+        "versao": {"type": "string", "minLength": 1},
+        "data": {"type": "string", "format": "date"}
+      }
+    },
+    "parametros": {
+      "description": "Livre: só as checagens (Rego) leem. Valores sensíveis ficam no catálogo local, fora deste repositório.",
+      "type": "object"
+    },
+    "dominios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nome"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Z]+$"},
+          "nome": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "regras": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/regra"}
+    }
+  },
+  "$defs": {
+    "modo": {"enum": ["auditar", "impor"]},
+    "regra": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "dominio", "titulo", "nivel", "porque", "texto", "verificacao", "escopo", "modo", "checagem"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^GOV-[A-Z]+-[0-9]{3}$"},
+        "dominio": {"type": "string", "pattern": "^[A-Z]+$"},
+        "titulo": {"type": "string", "minLength": 1},
+        "nivel": {"enum": ["DEVE", "DEVERIA", "PODE"]},
+        "porque": {"type": "string", "minLength": 1},
+        "texto": {"type": "string", "minLength": 1},
+        "verificacao": {"type": "string", "minLength": 1},
+        "escopo": {"enum": ["enterprise", "org", "repo", "processo"]},
+        "modo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["atual", "alvo"],
+          "properties": {
+            "atual": {"$ref": "#/$defs/modo"},
+            "alvo": {"$ref": "#/$defs/modo"}
+          }
+        },
+        "checagem": {
+          "description": "Nome da checagem (package hermes.checagens.<checagem>) ou null quando não há checagem automática.",
+          "oneOf": [
+            {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            {"type": "null"}
+          ]
+        }
+      }
+    }
+  }
+}
