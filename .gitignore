@@ -1,3 +1,17 @@
 # Catálogos reais ficam fora deste repositório público.
 *.local.yml
 local/
+
+# Terraform: state, planos e variáveis reais nunca entram aqui.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!exemplos/acme/terraform.tfvars.json
+crash.log
+crash.*.log
+# Só a raiz versiona o lock dos providers.
+terraform/modulos/**/.terraform.lock.hcl
+terraform/compartilhados/**/.terraform.lock.hcl
