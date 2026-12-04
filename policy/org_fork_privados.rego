@@ -3,7 +3,10 @@ package hermes.checagens.org_fork_privados
 
 import data.hermes.lib.comum
 
-achados contains {"alvo": comum.alvo_org, "mensagem": comum.nao_verificavel("se membros podem fazer fork de repositórios privados")} if {
+# Só olha a org: não depende de a lista de repositórios estar completa.
+usa_repos := false
+
+achados contains comum.duvida(comum.alvo_org, "se membros podem fazer fork de repositórios privados") if {
 	object.get(input.org, "members_can_fork_private_repositories", null) == null
 }
 

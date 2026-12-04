@@ -101,10 +101,53 @@ variable "checks_obrigatorios" {
   }
 }
 
-variable "repos_excecao" {
-  description = "parametros.excecoes_repos: ficam fora dos rulesets da org."
+variable "repos_governados" {
+  description = "parametros.repos_governados: os únicos repositórios que os rulesets da org alcançam."
   type        = list(string)
   default     = []
+
+  validation {
+    condition = length(var.repos_governados) > 0 || length(setintersection(
+      keys(var.regras_impostas), ["GOV-BR-001", "GOV-BR-002", "GOV-BR-003"]
+    )) == 0
+    error_message = "Há regra GOV-BR imposta, mas parametros.repos_governados está vazio. Liste os repositórios: aplicar em todos travaria os que não usam o Hermes."
+  }
+
+  validation {
+    condition     = alltrue([for r in var.repos_governados : can(regex("^[A-Za-z0-9._-]+$", r))])
+    error_message = "repos_governados aceita só nomes de repositório. Curingas e ~ALL travariam repositórios que não usam o Hermes."
+  }
+
+  validation {
+    condition     = !contains([for r in var.repos_governados : lower(r)], ".github")
+    error_message = "O .github não entra em repos_governados: ele não publica o Hermes CI e o ruleset dele (hermes-org) é do hermes setup org."
+  }
+}
+
+variable "repos_excecao" {
+  description = "parametros.excecoes_repos: ficam fora de todas as regras."
+  type        = list(string)
+  default     = []
+}
+
+variable "excecoes_por_regra" {
+  description = "parametros.excecoes_por_regra: repositórios fora de uma regra só, por ID da regra."
+  type        = map(list(string))
+  default     = {}
+
+  validation {
+    condition = alltrue([for id in setintersection(keys(var.regras_impostas), ["GOV-BR-001", "GOV-BR-002", "GOV-BR-003"]) :
+      length(var.repos_governados) == 0 ||
+      length(setsubtract(var.repos_governados, concat(var.repos_excecao, lookup(var.excecoes_por_regra, id, [])))) > 0
+    ])
+    error_message = "As exceções tiram todos os repositórios de uma regra GOV-BR imposta. Deixe a regra em auditar ou reveja as exceções."
+  }
+}
+
+variable "checks_app" {
+  description = "parametros.checks_app: id do App que publica cada check obrigatório."
+  type        = map(number)
+  default     = {}
 }
 
 # --- Não vêm do catálogo: ajuste num arquivo .tfvars local, se precisar. ---

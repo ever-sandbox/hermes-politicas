@@ -22,6 +22,7 @@ parametros := {
 
 org := {
 	"login": "acme",
+	"plano": "team",
 	"default_repository_permission": "read",
 	"members_can_create_repositories": false,
 	"members_can_create_private_repositories": false,
@@ -35,6 +36,40 @@ org := {
 		"allowed_actions": "selected",
 		"sha_pinning_required": null,
 	},
+}
+
+# Ruleset que cumpre tudo, sem bypass.
+fonte_ok := {
+	"origem": "ruleset",
+	"nome": "hermes-main",
+	"bypass": [],
+	"pr_obrigatorio": true,
+	"aprovacoes": 1,
+	"code_owners": false,
+	"descarta_aprovacoes": true,
+	"conversas_resolvidas": false,
+	"bloqueia_force_push": true,
+	"bloqueia_exclusao": true,
+	"checks": [{"contexto": "Hermes CI", "app_id": null}],
+}
+
+# Repositório conforme em que as regras da branch vêm destas fontes.
+repo_fontes(fontes) := repo_com({"regras_branch_padrao": regras_com({"fontes": fontes})})
+
+fonte_com(mudancas) := object.union(fonte_ok, mudancas)
+
+admin := {"tipo": "OrganizationAdmin", "id": null, "modo": "always"}
+
+robo := {"tipo": "Integration", "id": 7, "modo": "always"}
+
+prod_ok := {"nome": "prod", "revisores": 1, "impede_autoaprovacao": true, "admins_podem_pular": false}
+
+# Tag do engine protegida, usada em workflow reutilizável.
+referencia_ok := {
+	"alvo": "acme/eng",
+	"ref": "hermes/v1.0.0",
+	"tipo": "tag",
+	"protecoes": [{"nome": "hermes-tags", "regras": ["deletion", "update"], "bypass": []}],
 }
 
 # Um repositório que cumpre todas as checagens.
@@ -58,13 +93,16 @@ repo_ok := {
 		"bloqueia_force_push": true,
 		"bloqueia_exclusao": true,
 		"checks_obrigatorios": ["Hermes CI"],
+		"fontes": [fonte_ok],
+		"fontes_nao_lidas": [],
 	},
 	"workflows": [{"caminho": ".github/workflows/ci.yml", "usos": [
 		"actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
 		"./.github/actions/x",
 		"acme/eng/.github/workflows/ci.yml@hermes/v1.0.0",
 	]}],
-	"environments": [{"nome": "prod", "revisores": 1}],
+	"actions": [{"caminho": ".github/actions/x/action.yml", "usos": []}],
+	"environments": [prod_ok],
 	"seguranca": {
 		"secret_scanning": true,
 		"push_protection": true,
@@ -75,13 +113,24 @@ repo_ok := {
 
 # Estado com uma org e um repositório que cumprem tudo.
 estado(repos) := {
-	"version": 1,
+	"version": 2,
 	"coletado_em": "2026-11-30T12:00:00Z",
+	"coleta": {"repos_total": count(repos), "repos_coletados": count(repos), "visao_de_administrador": true, "pacotes_nao_lidos": []},
 	"org": org,
 	"times": [{"slug": "vendas-loja-devs", "nome": "vendas-loja-devs"}],
 	"pacotes": [{"nome": "loja-api", "tipo": "container", "visibilidade": "private", "repositorio": "vendas-loja-api"}],
 	"repos": repos,
+	"referencias": [referencia_ok],
 }
+
+# O mesmo estado, na version 1 (sem coleta, fontes, actions e referencias).
+estado_v1(repos) := object.union(
+	json.remove(estado(repos), ["coleta", "referencias"]),
+	{"version": 1, "repos": [json.remove(r, ["actions", "regras_branch_padrao/fontes", "regras_branch_padrao/fontes_nao_lidas"]) | some r in repos]},
+)
+
+# Coleta que viu só parte dos repositórios.
+estado_parcial(repos, total) := object.union(estado(repos), {"coleta": {"repos_total": total, "repos_coletados": count(repos)}})
 
 # Repositório conforme com alguns campos trocados.
 repo_com(mudancas) := object.union(repo_ok, mudancas)

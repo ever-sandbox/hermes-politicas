@@ -11,8 +11,8 @@
 |---|---|---|
 | `nome` | string | nome do ruleset (padrão `politica-<id>`) |
 | `aplicacao` | string | `active`, `evaluate` (exige enterprise) ou `disabled` |
-| `repos_incluidos` | list(string) | padrão `["~ALL"]` |
-| `repos_excluidos` | list(string) | normalmente `excecoes_repos` do catálogo |
+| `repos_incluidos` | list(string) | **obrigatório**: nomes dos repositórios governados; curinga e `~ALL` são recusados |
+| `trava` | string | preenchida pela raiz na simulação: o recurso se recusa a ser gravado |
 | `atores_bypass` | list(object) | quem pode passar por cima (ex.: o GitHub App da plataforma) |
 
 **Não cobre:** outras branches (ex.: `release/*`), que seguem as regras de cada repositório, e o

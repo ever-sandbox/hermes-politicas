@@ -36,3 +36,13 @@ output "rulesets" {
     { for m in module.gov_br_003 : m.regra => m.ruleset_id },
   )
 }
+
+output "repos_por_regra" {
+  description = "Repositórios alcançados por cada ruleset da org."
+  value       = { for id, repos in local.repos_da_regra : id => repos if local.impor[id] }
+}
+
+output "plano_da_org" {
+  description = "Plano do GitHub lido da org (só quando alguma regra cria ruleset)."
+  value       = one([for d in data.github_rest_api.plano : try(jsondecode(d.body).plan.name, null)])
+}

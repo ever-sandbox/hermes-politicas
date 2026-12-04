@@ -4,70 +4,218 @@
   "description": "Política escrita por humanos: dados da política, parâmetros livres, domínios e regras.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "politica", "parametros", "dominios", "regras"],
+  "required": [
+    "version",
+    "politica",
+    "parametros",
+    "dominios",
+    "regras"
+  ],
   "properties": {
-    "version": {"const": 1},
+    "version": {
+      "const": 1
+    },
     "politica": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["codigo", "titulo", "versao", "data"],
+      "required": [
+        "codigo",
+        "titulo",
+        "versao",
+        "data"
+      ],
       "properties": {
-        "codigo": {"type": "string", "minLength": 1},
-        "titulo": {"type": "string", "minLength": 1},
-        "versao": {"type": "string", "minLength": 1},
-        "data": {"type": "string", "format": "date"}
+        "codigo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data": {
+          "type": "string",
+          "format": "date"
+        }
       }
     },
     "parametros": {
       "description": "Livre: só as checagens (Rego) leem. Valores sensíveis ficam no catálogo local, fora deste repositório.",
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "excecoes_repos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excecoes_por_regra": {
+          "description": "Repositórios fora de uma regra só.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^GOV-[A-Z]+-[0-9]{3}$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "repos_governados": {
+          "description": "Repositórios alcançados pelos rulesets da org (Terraform). Nomes exatos, sem curinga.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          }
+        },
+        "bypass_permitidos": {
+          "description": "Atores que podem ter bypass: Tipo ou Tipo:id.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checks_app": {
+          "description": "Id do App que publica cada check obrigatório.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "producao_permite_autoaprovacao": {
+          "type": "boolean"
+        },
+        "producao_permite_bypass_admin": {
+          "type": "boolean"
+        },
+        "validade_relatorio_dias": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     },
     "dominios": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "nome"],
+        "required": [
+          "id",
+          "nome"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^[A-Z]+$"},
-          "nome": {"type": "string", "minLength": 1}
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]+$"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
     "regras": {
       "type": "array",
-      "items": {"$ref": "#/$defs/regra"}
+      "items": {
+        "$ref": "#/$defs/regra"
+      }
     }
   },
   "$defs": {
-    "modo": {"enum": ["auditar", "impor"]},
+    "modo": {
+      "enum": [
+        "auditar",
+        "impor"
+      ]
+    },
     "regra": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "dominio", "titulo", "nivel", "porque", "texto", "verificacao", "escopo", "modo", "checagem"],
+      "required": [
+        "id",
+        "dominio",
+        "titulo",
+        "nivel",
+        "porque",
+        "texto",
+        "verificacao",
+        "escopo",
+        "modo",
+        "checagem"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^GOV-[A-Z]+-[0-9]{3}$"},
-        "dominio": {"type": "string", "pattern": "^[A-Z]+$"},
-        "titulo": {"type": "string", "minLength": 1},
-        "nivel": {"enum": ["DEVE", "DEVERIA", "PODE"]},
-        "porque": {"type": "string", "minLength": 1},
-        "texto": {"type": "string", "minLength": 1},
-        "verificacao": {"type": "string", "minLength": 1},
-        "escopo": {"enum": ["enterprise", "org", "repo", "processo"]},
+        "id": {
+          "type": "string",
+          "pattern": "^GOV-[A-Z]+-[0-9]{3}$"
+        },
+        "dominio": {
+          "type": "string",
+          "pattern": "^[A-Z]+$"
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nivel": {
+          "enum": [
+            "DEVE",
+            "DEVERIA",
+            "PODE"
+          ]
+        },
+        "porque": {
+          "type": "string",
+          "minLength": 1
+        },
+        "texto": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verificacao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "escopo": {
+          "enum": [
+            "enterprise",
+            "org",
+            "repo",
+            "processo"
+          ]
+        },
         "modo": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["atual", "alvo"],
+          "required": [
+            "atual",
+            "alvo"
+          ],
           "properties": {
-            "atual": {"$ref": "#/$defs/modo"},
-            "alvo": {"$ref": "#/$defs/modo"}
+            "atual": {
+              "$ref": "#/$defs/modo"
+            },
+            "alvo": {
+              "$ref": "#/$defs/modo"
+            }
           }
         },
         "checagem": {
           "description": "Nome da checagem (package hermes.checagens.<checagem>) ou null quando não há checagem automática.",
           "oneOf": [
-            {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-            {"type": "null"}
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       }

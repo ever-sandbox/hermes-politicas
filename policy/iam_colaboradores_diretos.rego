@@ -3,9 +3,9 @@ package hermes.checagens.iam_colaboradores_diretos
 
 import data.hermes.lib.comum
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("os colaboradores diretos")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "os colaboradores diretos") if {
 	some repo in comum.repos_auditados
-	repo.colaboradores_diretos == null
+	object.get(repo, "colaboradores_diretos", null) == null
 }
 
 achados contains {"alvo": comum.alvo_repo(repo), "mensagem": msg} if {

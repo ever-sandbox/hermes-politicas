@@ -15,10 +15,10 @@ descartam aprovações antigas.
 | `metodos_merge` | list(string) | padrão: os três |
 | `nome` | string | nome do ruleset (padrão `politica-<id>`) |
 | `aplicacao` | string | `active`, `evaluate` (exige enterprise) ou `disabled` |
-| `repos_incluidos` | list(string) | padrão `["~ALL"]` |
-| `repos_excluidos` | list(string) | normalmente `excecoes_repos` do catálogo |
+| `repos_incluidos` | list(string) | **obrigatório**: nomes dos repositórios governados; curinga e `~ALL` são recusados |
+| `trava` | string | preenchida pela raiz na simulação: o recurso se recusa a ser gravado |
 | `atores_bypass` | list(object) | quem pode passar por cima (ex.: o GitHub App da plataforma) |
 
 **Não cobre:** o ruleset `hermes-main` de cada repositório, que continua do `hermes setup org`.
 Os dois valem juntos (o GitHub aplica a soma das regras; vale a mais restrita). Rulesets de org
-em repositórios privados exigem plano pago (Team ou Enterprise).
+exigem o plano Team ou Enterprise; a raiz confere isso no plan.

@@ -21,20 +21,18 @@ variable "aplicacao" {
 }
 
 variable "repos_incluidos" {
-  description = "Repositórios (nomes ou padrões) onde a regra vale. ~ALL = todos."
+  description = "Nomes dos repositórios onde a regra vale (os governados, um a um)."
   type        = list(string)
-  default     = ["~ALL"]
 
   validation {
     condition     = length(var.repos_incluidos) > 0
-    error_message = "Informe ao menos um repositório ou ~ALL."
+    error_message = "Nenhum repositório sobrou para esta regra: confira parametros.repos_governados e as exceções no catálogo."
   }
-}
 
-variable "repos_excluidos" {
-  description = "Repositórios fora da regra (normalmente parametros.excecoes_repos do catálogo)."
-  type        = list(string)
-  default     = []
+  validation {
+    condition     = alltrue([for r in var.repos_incluidos : can(regex("^[A-Za-z0-9._-]+$", r))])
+    error_message = "repos_incluidos aceita só nomes de repositório. Curingas e ~ALL travariam repositórios que não usam o Hermes."
+  }
 }
 
 variable "atores_bypass" {
@@ -60,4 +58,10 @@ variable "atores_bypass" {
     ])
     error_message = "atores_bypass: OrganizationAdmin e DeployKey não levam actor_id; os outros tipos exigem actor_id."
   }
+}
+
+variable "trava" {
+  description = "Vazia = pode aplicar. Na simulação a raiz passa um valor que só existe no apply, e o recurso se recusa a ser gravado."
+  type        = string
+  default     = ""
 }

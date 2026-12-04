@@ -10,6 +10,9 @@ catalogo := {
 		"aprovacoes_minimas": 2,
 		"checks_obrigatorios": ["ci"],
 		"excecoes_repos": [".github"],
+		"repos_governados": ["vendas-loja-api"],
+		"excecoes_por_regra": {"GOV-BR-001": ["vendas-loja-api"]},
+		"checks_app": {"ci": 15368},
 	},
 	"regras": [
 		{"id": "GOV-ORG-002", "titulo": "Permissão base", "nivel": "DEVE", "modo": {"atual": "impor", "alvo": "impor"}},
@@ -44,6 +47,9 @@ test_parametros_da_camada if {
 	t.aprovacoes_minimas == 2
 	t.checks_obrigatorios == ["ci"]
 	t.repos_excecao == [".github"]
+	t.repos_governados == ["vendas-loja-api"]
+	t.excecoes_por_regra == {"GOV-BR-001": ["vendas-loja-api"]}
+	t.checks_app == {"ci": 15368}
 	not t.organizacao
 }
 
@@ -75,4 +81,12 @@ test_json_formatado if {
 
 	json.unmarshal(j).organizacao == "acme"
 	contains(j, "\n  \"")
+}
+
+test_simulacao_nao_tira_regra_ja_imposta if {
+	t := terraform.tfvars with data.politica as catalogo.politica
+		with data.parametros as catalogo.parametros
+		with data.regras as [{"id": "GOV-ORG-002", "titulo": "t", "nivel": "DEVE", "modo": {"atual": "impor", "alvo": "auditar"}}]
+		with input as {"organizacao": "acme", "simular_alvo": true}
+	object.keys(t.regras_impostas) == {"GOV-ORG-002"}
 }

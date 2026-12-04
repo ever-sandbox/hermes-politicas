@@ -30,6 +30,7 @@ terraform/
     ├── backend.tf                    local por padrão; exemplo de remoto com trava
     ├── main.tf
     ├── tests/raiz.tftest.hcl         testes com provider simulado (sem token)
+    ├── tests-recusa/                 prova que o apply de uma simulação é recusado
     └── ...
 ```
 
@@ -68,7 +69,7 @@ em `impor` na sua hora.
 | GOV-IAM-003, GOV-IAM-005 | nome de time e número de owners: não há configuração da org que impeça; seguem na auditoria |
 | GOV-REPO-001, GOV-REPO-003, GOV-REPO-004, GOV-REPO-005 | são por repositório e exigiriam o Terraform ser dono de cada `github_repository`. A GOV-ORG-003 já impede criar repositório público; a GOV-REPO-005 segue na auditoria para os existentes |
 | GOV-BR-004 (nome das branches) | a regra `branch_name_pattern` de ruleset só existe em enterprise |
-| GOV-TOK-003 (aprovação para produção) | os environments são de cada repositório e são do **`hermes setup org`** (veja "Quem é dono do quê") |
+| GOV-TOK-003 (aprovação para produção) | os environments são de cada repositório. O `hermes setup org` só os cria, **sem revisor**; quem põe revisores é o administrador do repositório. Segue na auditoria |
 | GOV-LCY-*, GOV-PKG-001 | arquivar repositório e vincular pacote são ações, não configurações; seguem na auditoria |
 | regras com `escopo: processo` | processo manual; não há o que configurar |
 
@@ -82,10 +83,37 @@ cobre (`regras_impostas_sem_terraform`), e o `plan` mostra essa lista na saída.
 | configurações da org (permissão base, criação de repositórios, fork, segurança para novos repositórios) | **Terraform** (`org-configuracoes`) |
 | permissões de Actions da org (SHA obrigatório, token padrão) | **Terraform** |
 | rulesets **da org** `politica-gov-br-00x` | **Terraform** |
-| ruleset `hermes-main` de cada repositório | **`hermes setup org`** |
-| environments (dev, homolog, prod) e revisores de produção | **`hermes setup org`** |
-| variables e secrets de cada repositório | **`hermes setup org`** |
+| rulesets `hermes-main` e `hermes-linhas` de cada repositório governado | **`hermes setup org`** |
+| ruleset `hermes-org` do repositório `.github` | **`hermes setup org`** (por isso o `.github` é recusado em `repos_governados`) |
+| ruleset `hermes-tags` do engine (tags `hermes/v*`) | **`hermes setup org`**, quando o engine é da mesma org |
+| environments das etapas (dev, homolog, prod): criação | **`hermes setup org`** (cria vazio e não mexe nos existentes) |
+| environments das Apps do Hermes (chave de entrega e de governança), com as branches que os alcançam | **`hermes setup org`** |
+| **revisores** dos environments de produção | administrador de cada repositório (ninguém automatiza; a GOV-TOK-003 audita) |
+| variables da org que o Hermes lê, squash/auto-merge e secret scanning dos repositórios governados | **`hermes setup org`** |
+| alertas do Dependabot em repositórios que já existem | administrador de cada repositório (a GOV-SEC-002 audita) |
+| valores dos secrets | quem administra a org; nem o Terraform nem o `setup org` gravam secret |
 | configuração da enterprise | time da enterprise (fora daqui) |
+
+O repositório de um não é tocado pelo outro: o Terraform não cria ruleset de tag nem de
+repositório, e o `setup org` não cria ruleset de org.
+
+### Quais repositórios os rulesets da org alcançam
+
+Só os de `parametros.repos_governados`, pelo nome. `~ALL` e curingas são recusados: um repositório
+que não publica o `Hermes CI` nunca mais conseguiria fazer merge. Saem da lista:
+
+- `excecoes_repos`: fora de todas as regras (e também da auditoria);
+- `excecoes_por_regra`: fora de uma regra só. Exemplo: um repositório em **modo desenvolvimento**
+  tem 0 aprovações no `hermes-main`; sem exceção em `GOV-BR-001`, o ruleset da org exigiria a
+  aprovação do mesmo jeito. Ponha-o em `excecoes_por_regra: {GOV-BR-001: [...]}` enquanto durar.
+
+A lista deve acompanhar `governanca.repositorios` do `hermes-org.yml`. Nada os compara sozinho.
+
+### O plano do GitHub
+
+Ruleset de org existe a partir do plano **Team**. Com GOV-BR-001, 002 ou 003 imposta, o `plan` lê
+o plano da org e falha antes de qualquer mudança se ele não servir (ou se o token não o vê).
+`aplicacao_rulesets = "evaluate"` exige **Enterprise**.
 
 Os rulesets da org e o `hermes-main` valem juntos; na prática vale o mais restrito. Se o
 GitHub App da plataforma precisar passar por cima de um ruleset da org, informe-o em
@@ -118,9 +146,11 @@ echo '{"organizacao": "acme"}' | opa eval --format raw --stdin-input \
 ```
 
 - O catálogo não guarda o login da org; ele vai no `input` (`organizacao`).
-- `"simular_alvo": true` no `input` usa `modo.alvo` em vez de `modo.atual`: serve para ver, num
-  `plan`, o que mudaria quando todas as regras chegarem ao alvo. **Nunca aplique** um tfvars de
-  simulação.
+- `"simular_alvo": true` no `input` soma as regras com `modo.alvo: impor` às que já estão em
+  `impor`: serve para ver, num `plan`, o que mudaria quando todas chegarem ao alvo. O `plan`
+  funciona; o `apply` é recusado por cada recurso (`simulacao = true`). Limite: a recusa vale para
+  criar e mudar; apagar não passa por ela, e por isso a simulação nunca tira uma regra já imposta.
+  Não edite um tfvars de simulação à mão.
 - O exemplo da org fictícia está em `exemplos/acme/terraform.tfvars.json` (`make tfvars-exemplo`).
 
 > Catálogo, tfvars e state **reais** ficam numa pasta privada, fora deste repositório. O

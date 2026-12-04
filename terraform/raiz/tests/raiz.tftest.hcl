@@ -37,6 +37,14 @@ override_data {
   }
 }
 
+override_data {
+  target = data.github_rest_api.plano[0]
+  values = {
+    code = 200
+    body = "{\"plan\":{\"name\":\"team\"}}"
+  }
+}
+
 run "exemplo_acme" {
   command = plan
 
@@ -98,6 +106,7 @@ run "todas_as_regras" {
       "GOV-BR-003"  = { titulo = "t", nivel = "DEVE" }
     }
     checks_obrigatorios = ["ci"]
+    repos_governados    = ["vendas-loja-api", "vendas-loja-front"]
   }
 
   assert {
@@ -150,6 +159,7 @@ run "ci_obrigatorio_exige_checks" {
   variables {
     regras_impostas     = { "GOV-BR-003" = { titulo = "t", nivel = "DEVE" } }
     checks_obrigatorios = []
+    repos_governados    = ["vendas-loja-api"]
   }
 
   expect_failures = [var.checks_obrigatorios]
@@ -164,4 +174,142 @@ run "permissao_base_exige_valor" {
   }
 
   expect_failures = [var.permissao_base]
+}
+
+# --- Escopo dos rulesets ---
+
+run "ruleset_so_alcanca_os_governados" {
+  command = plan
+
+  variables {
+    regras_impostas = {
+      "GOV-BR-001" = { titulo = "t", nivel = "DEVE" }
+      "GOV-BR-003" = { titulo = "t", nivel = "DEVE" }
+    }
+    checks_obrigatorios = ["ci"]
+    repos_governados    = ["b", "a", "fora", "em-dev"]
+    repos_excecao       = ["fora"]
+    excecoes_por_regra  = { "GOV-BR-001" = ["em-dev"] }
+  }
+
+  assert {
+    condition     = jsonencode(output.repos_por_regra) == jsonencode({ "GOV-BR-001" = ["a", "b"], "GOV-BR-003" = ["a", "b", "em-dev"] })
+    error_message = "Os rulesets deveriam alcançar só os governados, menos as exceções gerais e as da regra."
+  }
+}
+
+run "ruleset_sem_governados_e_recusado" {
+  command = plan
+
+  variables {
+    regras_impostas  = { "GOV-BR-002" = { titulo = "t", nivel = "DEVE" } }
+    repos_governados = []
+  }
+
+  expect_failures = [var.repos_governados]
+}
+
+run "repo_da_org_nao_e_governado" {
+  command = plan
+
+  variables {
+    repos_governados = [".github"]
+  }
+
+  expect_failures = [var.repos_governados]
+}
+
+run "regra_sem_repositorio_que_sobre_e_recusada" {
+  command = plan
+
+  variables {
+    regras_impostas    = { "GOV-BR-002" = { titulo = "t", nivel = "DEVE" } }
+    repos_governados   = ["a"]
+    excecoes_por_regra = { "GOV-BR-002" = ["a"] }
+  }
+
+  expect_failures = [var.excecoes_por_regra]
+}
+
+run "todos_os_repositorios_e_recusado" {
+  command = plan
+
+  variables {
+    regras_impostas  = { "GOV-BR-002" = { titulo = "t", nivel = "DEVE" } }
+    repos_governados = ["~ALL"]
+  }
+
+  expect_failures = [var.repos_governados]
+}
+
+# --- Plano da org ---
+
+run "ruleset_exige_plano_pago" {
+  command = plan
+
+  override_data {
+    target = data.github_rest_api.plano[0]
+    values = {
+      code = 200
+      body = "{\"plan\":{\"name\":\"free\"}}"
+    }
+  }
+
+  variables {
+    regras_impostas  = { "GOV-BR-002" = { titulo = "t", nivel = "DEVE" } }
+    repos_governados = ["a"]
+  }
+
+  expect_failures = [data.github_rest_api.plano[0]]
+}
+
+run "plano_invisivel_e_recusado" {
+  command = plan
+
+  override_data {
+    target = data.github_rest_api.plano[0]
+    values = {
+      code = 200
+      body = "{\"login\":\"acme\"}"
+    }
+  }
+
+  variables {
+    regras_impostas  = { "GOV-BR-002" = { titulo = "t", nivel = "DEVE" } }
+    repos_governados = ["a"]
+  }
+
+  expect_failures = [data.github_rest_api.plano[0]]
+}
+
+run "evaluate_exige_enterprise" {
+  command = plan
+
+  variables {
+    regras_impostas    = { "GOV-BR-002" = { titulo = "t", nivel = "DEVE" } }
+    repos_governados   = ["a"]
+    aplicacao_rulesets = "evaluate"
+  }
+
+  expect_failures = [data.github_rest_api.plano[0]]
+}
+
+# --- Simulação: o plan funciona, o apply é recusado (aqui, contra o provider simulado) ---
+
+run "simulacao_permite_plan" {
+  command = plan
+
+  variables {
+    simulacao = true
+    regras_impostas = {
+      "GOV-ORG-002" = { titulo = "t", nivel = "DEVE" }
+      "GOV-BR-002"  = { titulo = "t", nivel = "DEVE" }
+    }
+    repos_governados = ["a"]
+  }
+
+  assert {
+    condition     = length(output.regras_aplicadas) == 2
+    error_message = "O plan da simulação deveria mostrar as regras."
+  }
 }

@@ -9,12 +9,12 @@ arquivos := {
 	"gitignore": ".gitignore",
 }
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("os arquivos obrigatórios")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "os arquivos obrigatórios") if {
 	some repo in comum.repos_auditados
 	object.get(repo, "arquivos", null) == null
 }
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel(sprintf("se existe %s", [nome]))} if {
+achados contains comum.duvida(comum.alvo_repo(repo), sprintf("se existe %s", [nome])) if {
 	some repo in comum.repos_auditados
 	is_object(repo.arquivos)
 	some chave, nome in arquivos

@@ -21,3 +21,16 @@ test_nulo_nao_verificavel if {
 	some a in lcy_inatividade.achados with input as f.estado([f.repo_com({"pushed_at": null})]) with data.parametros as f.parametros
 	startswith(a.mensagem, "não foi possível verificar")
 }
+
+test_camada_sem_prazo_nao_aplicavel if {
+	lcy_inatividade.nao_aplicavel == "a camada archive não tem dias_sem_push" with input as f.estado([f.repo_ok])
+		with data.parametros as object.union(f.parametros, {"camada": "archive"})
+	not lcy_inatividade.nao_aplicavel with input as f.estado([f.repo_ok]) with data.parametros as f.parametros
+}
+
+test_camada_desconhecida_fica_a_verificar if {
+	p := object.union(f.parametros, {"camada": "outra"})
+	some a in lcy_inatividade.achados with input as f.estado([f.repo_ok]) with data.parametros as p
+	a.status == "a_verificar"
+	not lcy_inatividade.nao_aplicavel with input as f.estado([f.repo_ok]) with data.parametros as p
+}

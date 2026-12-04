@@ -83,6 +83,11 @@ resource "github_organization_settings" "this" {
     prevent_destroy = true
 
     precondition {
+      condition     = var.trava == ""
+      error_message = "Este tfvars é de simulação (simulacao = true): serve só para plan. Gere o tfvars sem simular_alvo para aplicar."
+    }
+
+    precondition {
       condition     = data.github_rest_api.org.code == 200
       error_message = "Não foi possível ler a org pela API (GET /orgs/<org>). Confira o token e o nome da org."
     }

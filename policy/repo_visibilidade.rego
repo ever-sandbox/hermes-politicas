@@ -5,7 +5,7 @@ import data.hermes.lib.comum
 
 permitidas := {v | some v in object.get(comum.config_camada, "visibilidades", [])}
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("a visibilidade")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "a visibilidade") if {
 	some repo in comum.repos_auditados
 	object.get(repo, "visibilidade", null) == null
 }

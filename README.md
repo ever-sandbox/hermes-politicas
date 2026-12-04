@@ -32,8 +32,35 @@ Status possíveis de uma regra: `conforme`, `parcial`, `nao_conforme`, `a_verifi
 
 - Regra com `checagem: null` fica `a_verificar` (motivo: "exige enterprise", "processo manual" ou "sem checagem automática", conforme o `escopo`).
 - Regra que cita uma checagem que ainda não existe fica `a_verificar`.
-- Checagem sem achados: `conforme`. Com achados: `nao_conforme`.
-- Quando a coleta não traz um dado (vem `null`), a checagem gera um achado "não foi possível verificar …". Nada é inventado.
+- Checagem sem achados: `conforme`. Com algum achado certo: `nao_conforme`.
+- Quando a coleta não traz um dado (vem `null`), a checagem gera um achado "não foi possível verificar …", com
+  `status: a_verificar`. Se só houver achados assim, a regra fica `a_verificar`: nem conforme, nem não conforme.
+- **Coleta parcial nunca vira conforme.** Se o total de repositórios da org é diferente do coletado (ou não é
+  conhecido), as regras que olham repositórios ficam, no máximo, `a_verificar`. O que está errado continua
+  aparecendo como `nao_conforme`.
+- Regra que não vale para a org (camada sem `dias_sem_push`, camada que não é `archive`, nenhum repositório para
+  olhar): `nao_aplicavel`.
+
+### Versões e validade
+
+- `estado.json` está na `version: 2`. A `version: 1` (hermes antigo) continua sendo lida, mas não diz se a coleta
+  está completa: as regras de repositório ficam `a_verificar`.
+- `conformidade.json` segue na `version: 1`, com campos novos opcionais: `valido_ate` (depois disso o relatório está
+  velho), `coleta` (completa ou não, e por quê), `status` em cada achado e `proveniencia` (versão do engine, commit
+  e hash das regras, hash do catálogo e do estado; quem grava é o `hermes politicas auditar`).
+
+### Parâmetros do catálogo que mudam o resultado
+
+| parâmetro | padrão | para quê |
+|---|---|---|
+| `excecoes_repos` | `[]` | repositórios fora de todas as regras |
+| `excecoes_por_regra` | `{}` | repositórios fora de uma regra só, ex.: `{GOV-TOK-003: [vendas-loja-lib]}` |
+| `bypass_permitidos` | `[]` | quem pode ter bypass nas proteções: `Tipo` ou `Tipo:id` (ex.: `Integration:123`) |
+| `checks_app` | `{}` | id do App que publica cada check, ex.: `{"Hermes CI": 15368}` (15368 = GitHub Actions) |
+| `producao_permite_autoaprovacao` | `false` | aceita environment de produção em que a pessoa aprova o próprio deploy |
+| `producao_permite_bypass_admin` | `false` | aceita administrador pulando a aprovação de produção |
+| `validade_relatorio_dias` | `7` | prazo do `valido_ate` |
+| `repos_governados` | `[]` | os únicos repositórios que os rulesets da org (Terraform) alcançam |
 
 ## Como avaliar
 
@@ -87,18 +114,18 @@ estiverem diferentes dos gerados.
 | `repo_arquivos` | GOV-REPO-003 | README, CODEOWNERS, .gitignore e descrição |
 | `repo_branch_padrao` | GOV-REPO-004 | nome da branch padrão |
 | `repo_visibilidade` | GOV-REPO-005 | visibilidade permitida pela camada; nunca público |
-| `br_protecao` | GOV-BR-001 | pull request obrigatório, aprovações mínimas, descarte de aprovações |
-| `br_force_push` | GOV-BR-002 | force push e exclusão bloqueados |
-| `br_checks` | GOV-BR-003 | checks obrigatórios exigidos (ou ao menos um) |
+| `br_protecao` | GOV-BR-001 | pull request obrigatório, aprovações mínimas, descarte de aprovações, sem bypass (rulesets e proteção clássica) |
+| `br_force_push` | GOV-BR-002 | force push e exclusão bloqueados, sem bypass |
+| `br_checks` | GOV-BR-003 | checks obrigatórios exigidos (ou ao menos um), sem bypass e, se pedido, presos ao App |
 | `br_nomes_branch` | GOV-BR-004 | branches fora dos prefixos combinados |
-| `act_sha` | GOV-ACT-002 | actions de terceiros sem SHA completo |
+| `act_sha` | GOV-ACT-002 | actions sem SHA completo (inclusive dentro de `action.yml` do repositório), `docker://` sem digest e workflow reutilizável da própria org por branch ou tag não protegida |
 | `act_token` | GOV-ACT-003 | token padrão dos workflows diferente de só leitura |
 | `sec_secret_scanning` | GOV-SEC-001 | secret scanning e push protection ligados |
 | `sec_dependabot` | GOV-SEC-002 | alertas do Dependabot ligados |
-| `tok_ambiente_producao` | GOV-TOK-003 | environment de produção sem revisor |
+| `tok_ambiente_producao` | GOV-TOK-003 | environment de produção ausente (`a_verificar`), sem revisor, com autoaprovação ou pulável por administrador |
 | `lcy_inatividade` | GOV-LCY-001 / GOV-LCY-003 | repositório sem push além do limite da camada (referência: `coletado_em`) |
 | `lcy_archive` | GOV-LCY-004 | na camada `archive`, repositório não arquivado ou não privado |
-| `pkg_repositorio` | GOV-PKG-001 | pacote sem repositório vinculado |
+| `pkg_repositorio` | GOV-PKG-001 | pacote sem repositório vinculado; tipo de pacote não lido fica `a_verificar` |
 
 Repositórios arquivados só entram em `lcy_archive`. Repositórios listados em
 `parametros.excecoes_repos` não entram em nenhuma checagem.
@@ -111,6 +138,10 @@ Repositórios arquivados só entram em `lcy_archive`. Repositórios listados em
    `policy/lib/comum.rego` ajudam: repositórios auditados, camada, mensagem de "não foi possível verificar").
    Escreva a mensagem em português simples, dizendo o que está errado e o que fazer.
    Datas sempre comparadas com `input.coletado_em`, nunca com a hora atual.
+   Dado que faltou: use `comum.duvida(alvo, "o quê")`, que marca o achado como `a_verificar`.
+   Se a checagem só olha a org, declare `usa_repos := false`; sem isso, coleta parcial de
+   repositórios a deixa `a_verificar`. Se a regra não vale para a org, defina `nao_aplicavel`
+   com o motivo.
 3. Crie `policy/<nome>_test.rego` (`package hermes.testes.<nome>`) com pelo menos um caso
    conforme, um não conforme e um com dado `null`.
 4. No catálogo, aponte a regra para a checagem: `checagem: <nome>`.

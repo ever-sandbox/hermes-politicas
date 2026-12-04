@@ -12,7 +12,7 @@ resource "github_organization_ruleset" "this" {
     }
     repository_name {
       include = var.repos_incluidos
-      exclude = var.repos_excluidos
+      exclude = []
     }
   }
 
@@ -28,5 +28,12 @@ resource "github_organization_ruleset" "this" {
   rules {
     deletion         = true
     non_fast_forward = true
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.trava == ""
+      error_message = "Este tfvars é de simulação (simulacao = true): serve só para plan. Gere o tfvars sem simular_alvo para aplicar."
+    }
   }
 }

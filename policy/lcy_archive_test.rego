@@ -26,3 +26,8 @@ test_nulo_nao_verificavel if {
 	some a in lcy_archive.achados with input as f.estado([f.repo_com({"arquivado": null})]) with data.parametros as camada_archive
 	startswith(a.mensagem, "não foi possível verificar")
 }
+
+test_nao_aplicavel_fora_da_camada if {
+	contains(lcy_archive.nao_aplicavel, "camada archive") with input as f.estado([f.repo_ok]) with data.parametros as f.parametros
+	not lcy_archive.nao_aplicavel with input as f.estado([f.repo_ok]) with data.parametros as camada_archive
+}

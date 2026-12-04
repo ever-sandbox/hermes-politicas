@@ -17,6 +17,11 @@ resource "github_actions_organization_workflow_permissions" "this" {
 
   lifecycle {
     precondition {
+      condition     = var.trava == ""
+      error_message = "Este tfvars é de simulação (simulacao = true): serve só para plan. Gere o tfvars sem simular_alvo para aplicar."
+    }
+
+    precondition {
       condition     = data.github_rest_api.workflow.code == 200
       error_message = "Não foi possível ler a permissão do token dos workflows (GET /orgs/<org>/actions/permissions/workflow). O token precisa ser de um owner (admin:org)."
     }
