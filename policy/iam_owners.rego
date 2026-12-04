@@ -3,9 +3,12 @@ package hermes.checagens.iam_owners
 
 import data.hermes.lib.comum
 
+# Só olha a org: não depende de a lista de repositórios estar completa.
+usa_repos := false
+
 maximo := object.get(comum.parametros, "max_owners", 5)
 
-achados contains {"alvo": comum.alvo_org, "mensagem": comum.nao_verificavel("os owners da org")} if {
+achados contains comum.duvida(comum.alvo_org, "os owners da org") if {
 	object.get(input.org, "owners", null) == null
 }
 

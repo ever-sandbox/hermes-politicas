@@ -13,7 +13,7 @@ resource "github_organization_ruleset" "this" {
     }
     repository_name {
       include = var.repos_incluidos
-      exclude = var.repos_excluidos
+      exclude = []
     }
   }
 
@@ -31,6 +31,13 @@ resource "github_organization_ruleset" "this" {
       required_approving_review_count = var.aprovacoes_minimas
       dismiss_stale_reviews_on_push   = true
       allowed_merge_methods           = var.metodos_merge
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.trava == ""
+      error_message = "Este tfvars é de simulação (simulacao = true): serve só para plan. Gere o tfvars sem simular_alvo para aplicar."
     }
   }
 }

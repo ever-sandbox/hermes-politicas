@@ -3,7 +3,7 @@ package hermes.checagens.lcy_archive
 
 import data.hermes.lib.comum
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("se o repositório está arquivado")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "se o repositório está arquivado") if {
 	comum.camada == "archive"
 	some repo in comum.repos_nao_excecao
 	object.get(repo, "arquivado", null) == null
@@ -15,7 +15,7 @@ achados contains {"alvo": comum.alvo_repo(repo), "mensagem": "repositório não 
 	repo.arquivado == false
 }
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("a visibilidade")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "a visibilidade") if {
 	comum.camada == "archive"
 	some repo in comum.repos_nao_excecao
 	object.get(repo, "visibilidade", null) == null
@@ -27,3 +27,13 @@ achados contains {"alvo": comum.alvo_repo(repo), "mensagem": sprintf("repositór
 	repo.visibilidade != null
 	repo.visibilidade != "private"
 }
+
+nao_aplicavel := sprintf("só vale na camada archive (a da org é %v)", [comum.camada]) if {
+	comum.camada != null
+	comum.camada != "archive"
+}
+
+# Aqui os arquivados também contam.
+repos_olhados := comum.repos_nao_excecao
+
+achados contains comum.duvida(comum.alvo_org, "a camada da org (parametros.camada)") if comum.camada == null

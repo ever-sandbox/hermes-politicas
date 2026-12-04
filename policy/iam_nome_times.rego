@@ -3,11 +3,14 @@ package hermes.checagens.iam_nome_times
 
 import data.hermes.lib.comum
 
+# Só olha a org: não depende de a lista de repositórios estar completa.
+usa_repos := false
+
 verticais := {v | some v in object.get(comum.parametros, "verticais", [])}
 
 papeis := {p | some p in object.get(comum.parametros, "papeis_time", [])}
 
-achados contains {"alvo": comum.alvo_org, "mensagem": comum.nao_verificavel("os times")} if {
+achados contains comum.duvida(comum.alvo_org, "os times") if {
 	object.get(input, "times", null) == null
 }
 

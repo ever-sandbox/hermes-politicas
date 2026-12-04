@@ -7,3 +7,9 @@ variable "organizacao" {
     error_message = "organizacao deve ser um login de org válido do GitHub."
   }
 }
+
+variable "trava" {
+  description = "Vazia = pode aplicar. Na simulação a raiz passa um valor que só existe no apply, e o recurso se recusa a ser gravado."
+  type        = string
+  default     = ""
+}

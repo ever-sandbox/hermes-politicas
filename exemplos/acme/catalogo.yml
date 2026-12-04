@@ -24,6 +24,14 @@ parametros:
   prefixos_branch: [main, feature/, fix/, hotfix/, release/]
   ambientes_producao: [prod, production, producao]
   excecoes_repos: [.github]
+  # Repositórios fora de uma regra só (aqui: não publica em produção).
+  excecoes_por_regra: {GOV-TOK-003: [cross-infra-rede]}
+  # Os únicos repositórios que os rulesets da org (Terraform) alcançam.
+  repos_governados: [vendas-loja-api, vendas-loja-front, logistica-rotas-worker]
+  # Quem pode ter bypass nas proteções: "Tipo" ou "Tipo:id". Vazio = ninguém.
+  bypass_permitidos: []
+  # Depois deste prazo o relatório está velho.
+  validade_relatorio_dias: 7
 dominios:
   - {id: IAM, nome: Identidade e acesso}
   - {id: ORG, nome: Organizações}

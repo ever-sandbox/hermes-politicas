@@ -48,6 +48,10 @@ tf-validate:
 # Testes da composição com o provider simulado (mock_provider).
 tf-test:
 	$(TERRAFORM) -chdir=terraform/raiz test -no-color -var-file=../../exemplos/acme/terraform.tfvars.json
+	@echo "== simulação: o apply (simulado) tem de ser recusado por cada um dos 6 recursos"
+	@saida=$$($(TERRAFORM) -chdir=terraform/raiz test -no-color -test-directory=tests-recusa -var-file=../../exemplos/acme/terraform.tfvars.json 2>&1) \
+		&& { echo "$$saida"; echo "ERRO: a simulação foi aplicada"; exit 1; } \
+		|| [ "$$(echo "$$saida" | grep -c 'var.trava is')" -eq 6 ] || { echo "$$saida"; exit 1; }
 
 tf-lint:
 	$(TFLINT) --chdir=terraform --recursive --config=$(CURDIR)/terraform/.tflint.hcl

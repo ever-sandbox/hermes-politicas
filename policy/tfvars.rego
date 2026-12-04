@@ -6,7 +6,7 @@
 #
 # input (opcional):
 #   organizacao   login da org (o catálogo não guarda o login)
-#   simular_alvo  true para usar modo.alvo em vez de modo.atual (só para plan de simulação)
+#   simular_alvo  true para somar modo.alvo a modo.atual (só para plan: o apply é recusado)
 package hermes.terraform
 
 import data.hermes.lib.comum
@@ -21,13 +21,17 @@ regras_com_modulo := {
 
 simular if input.simular_alvo == true
 
-modo(regra) := regra.modo.alvo if simular
+# A simulação soma o alvo ao que já está imposto: nunca tira uma regra (o que apagaria recursos).
+vale_impor(regra) if regra.modo.atual == "impor"
 
-else := regra.modo.atual
+vale_impor(regra) if {
+	simular
+	regra.modo.alvo == "impor"
+}
 
 impostas contains regra if {
 	some regra in data.regras
-	modo(regra) == "impor"
+	vale_impor(regra)
 }
 
 regras_impostas := {regra.id: {"titulo": regra.titulo, "nivel": regra.nivel} |
@@ -54,6 +58,9 @@ base := {
 	"visibilidades_permitidas": object.get(comum.config_camada, "visibilidades", []),
 	"aprovacoes_minimas": object.get(comum.parametros, "aprovacoes_minimas", 1),
 	"checks_obrigatorios": object.get(comum.parametros, "checks_obrigatorios", []),
+	"checks_app": object.get(comum.parametros, "checks_app", {}),
+	"repos_governados": object.get(comum.parametros, "repos_governados", []),
+	"excecoes_por_regra": object.get(comum.parametros, "excecoes_por_regra", {}),
 	"repos_excecao": object.get(comum.parametros, "excecoes_repos", []),
 }
 

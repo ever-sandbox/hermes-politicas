@@ -5,7 +5,7 @@ import data.hermes.lib.comum
 
 prefixos := object.get(comum.parametros, "prefixos_branch", [])
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("os nomes das branches")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "os nomes das branches") if {
 	some repo in comum.repos_auditados
 	object.get(repo, "branches", null) == null
 }

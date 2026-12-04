@@ -1,33 +1,73 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Relatório de conformidade (conformidade.json)",
-  "description": "Saída de data.hermes.politicas.relatorio, gravada como veio.",
+  "description": "Saída de data.hermes.politicas.relatorio. O hermes politicas auditar acrescenta a proveniencia.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "gerado_em", "org", "politica", "resumo", "regras"],
+  "required": [
+    "version",
+    "gerado_em",
+    "org",
+    "politica",
+    "resumo",
+    "regras"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "gerado_em": {"type": "string", "format": "date-time"},
-    "org": {"type": "string", "minLength": 1},
+    "version": {
+      "const": 1
+    },
+    "gerado_em": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "org": {
+      "type": "string",
+      "minLength": 1
+    },
     "politica": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["codigo", "versao"],
+      "required": [
+        "codigo",
+        "versao"
+      ],
       "properties": {
-        "codigo": {"type": "string", "minLength": 1},
-        "versao": {"type": "string", "minLength": 1}
+        "codigo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versao": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "resumo": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["conforme", "parcial", "nao_conforme", "a_verificar", "nao_aplicavel"],
+      "required": [
+        "conforme",
+        "parcial",
+        "nao_conforme",
+        "a_verificar",
+        "nao_aplicavel"
+      ],
       "properties": {
-        "conforme": {"$ref": "#/$defs/contagem"},
-        "parcial": {"$ref": "#/$defs/contagem"},
-        "nao_conforme": {"$ref": "#/$defs/contagem"},
-        "a_verificar": {"$ref": "#/$defs/contagem"},
-        "nao_aplicavel": {"$ref": "#/$defs/contagem"}
+        "conforme": {
+          "$ref": "#/$defs/contagem"
+        },
+        "parcial": {
+          "$ref": "#/$defs/contagem"
+        },
+        "nao_conforme": {
+          "$ref": "#/$defs/contagem"
+        },
+        "a_verificar": {
+          "$ref": "#/$defs/contagem"
+        },
+        "nao_aplicavel": {
+          "$ref": "#/$defs/contagem"
+        }
       }
     },
     "regras": {
@@ -35,21 +75,169 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "status", "motivo", "achados"],
+        "required": [
+          "id",
+          "status",
+          "motivo",
+          "achados"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^GOV-[A-Z]+-[0-9]{3}$"},
-          "status": {"enum": ["conforme", "parcial", "nao_conforme", "a_verificar", "nao_aplicavel"]},
-          "motivo": {"type": ["string", "null"]},
+          "id": {
+            "type": "string",
+            "pattern": "^GOV-[A-Z]+-[0-9]{3}$"
+          },
+          "status": {
+            "enum": [
+              "conforme",
+              "parcial",
+              "nao_conforme",
+              "a_verificar",
+              "nao_aplicavel"
+            ]
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "achados": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["alvo", "mensagem"],
+              "required": [
+                "alvo",
+                "mensagem"
+              ],
               "properties": {
-                "alvo": {"type": "string"},
-                "mensagem": {"type": "string"}
+                "alvo": {
+                  "type": "string"
+                },
+                "mensagem": {
+                  "type": "string"
+                },
+                "status": {
+                  "description": "a_verificar: faltou dado. Ausente em relatório antigo.",
+                  "enum": [
+                    "nao_conforme",
+                    "a_verificar"
+                  ]
+                }
               }
+            }
+          }
+        }
+      }
+    },
+    "valido_ate": {
+      "description": "Depois desta data o relatório está velho: rode a auditoria de novo.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "coleta": {
+      "description": "A coleta viu todos os repositórios?",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completa",
+        "motivo",
+        "repos_total",
+        "repos_coletados"
+      ],
+      "properties": {
+        "completa": {
+          "type": "boolean"
+        },
+        "motivo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repos_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "repos_coletados": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "proveniencia": {
+      "description": "Com o que este relatório foi feito (gravada pelo engine).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "regras",
+        "catalogo",
+        "estado"
+      ],
+      "properties": {
+        "engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "versao"
+          ],
+          "properties": {
+            "versao": {
+              "type": "string"
+            }
+          }
+        },
+        "regras": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commit",
+            "sha256"
+          ],
+          "properties": {
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "catalogo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "estado": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "version": {
+              "type": "integer"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
             }
           }
         }
@@ -57,6 +245,9 @@
     }
   },
   "$defs": {
-    "contagem": {"type": "integer", "minimum": 0}
+    "contagem": {
+      "type": "integer",
+      "minimum": 0
+    }
   }
 }

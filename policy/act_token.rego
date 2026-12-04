@@ -3,11 +3,14 @@ package hermes.checagens.act_token
 
 import data.hermes.lib.comum
 
+# Só olha a org: não depende de a lista de repositórios estar completa.
+usa_repos := false
+
 default permissao := null
 
 permissao := input.org.actions.default_workflow_permissions
 
-achados contains {"alvo": comum.alvo_org, "mensagem": comum.nao_verificavel("a permissão padrão do token dos workflows")} if {
+achados contains comum.duvida(comum.alvo_org, "a permissão padrão do token dos workflows") if {
 	permissao == null
 }
 

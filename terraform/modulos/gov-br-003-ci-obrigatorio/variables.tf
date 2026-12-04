@@ -21,20 +21,18 @@ variable "aplicacao" {
 }
 
 variable "repos_incluidos" {
-  description = "Repositórios (nomes ou padrões) onde a regra vale. ~ALL = todos."
+  description = "Nomes dos repositórios onde a regra vale (os governados, um a um)."
   type        = list(string)
-  default     = ["~ALL"]
 
   validation {
     condition     = length(var.repos_incluidos) > 0
-    error_message = "Informe ao menos um repositório ou ~ALL."
+    error_message = "Nenhum repositório sobrou para esta regra: confira parametros.repos_governados e as exceções no catálogo."
   }
-}
 
-variable "repos_excluidos" {
-  description = "Repositórios fora da regra (normalmente parametros.excecoes_repos do catálogo)."
-  type        = list(string)
-  default     = []
+  validation {
+    condition     = alltrue([for r in var.repos_incluidos : can(regex("^[A-Za-z0-9._-]+$", r))])
+    error_message = "repos_incluidos aceita só nomes de repositório. Curingas e ~ALL travariam repositórios que não usam o Hermes."
+  }
 }
 
 variable "atores_bypass" {
@@ -76,4 +74,16 @@ variable "branch_atualizada" {
   description = "Exige que o PR esteja atualizado com a branch padrão antes do merge."
   type        = bool
   default     = false
+}
+
+variable "trava" {
+  description = "Vazia = pode aplicar. Na simulação a raiz passa um valor que só existe no apply, e o recurso se recusa a ser gravado."
+  type        = string
+  default     = ""
+}
+
+variable "checks_app" {
+  description = "App que publica cada check (id), para ninguém mais poder publicá-lo. Ausente = qualquer um."
+  type        = map(number)
+  default     = {}
 }

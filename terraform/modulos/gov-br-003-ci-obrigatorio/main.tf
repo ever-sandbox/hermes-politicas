@@ -12,7 +12,7 @@ resource "github_organization_ruleset" "this" {
     }
     repository_name {
       include = var.repos_incluidos
-      exclude = var.repos_excluidos
+      exclude = []
     }
   }
 
@@ -32,9 +32,17 @@ resource "github_organization_ruleset" "this" {
       dynamic "required_check" {
         for_each = toset(var.checks_obrigatorios)
         content {
-          context = required_check.value
+          context        = required_check.value
+          integration_id = lookup(var.checks_app, required_check.value, null)
         }
       }
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.trava == ""
+      error_message = "Este tfvars é de simulação (simulacao = true): serve só para plan. Gere o tfvars sem simular_alvo para aplicar."
     }
   }
 }

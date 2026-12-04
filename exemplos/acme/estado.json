@@ -1,15 +1,28 @@
 {
-  "version": 1,
+  "version": 2,
   "coletado_em": "2026-11-30T12:00:00Z",
+  "coleta": {
+    "repos_total": 7,
+    "repos_coletados": 7,
+    "visao_de_administrador": true,
+    "pacotes_nao_lidos": [
+      "rubygems"
+    ]
+  },
   "org": {
     "login": "acme",
+    "plano": "team",
     "default_repository_permission": "read",
     "members_can_create_repositories": false,
     "members_can_create_private_repositories": false,
     "members_can_create_internal_repositories": false,
     "members_can_create_public_repositories": false,
     "members_can_fork_private_repositories": true,
-    "owners": ["ana", "bia", "caio"],
+    "owners": [
+      "ana",
+      "bia",
+      "caio"
+    ],
     "actions": {
       "default_workflow_permissions": "write",
       "can_approve_pull_request_reviews": false,
@@ -18,14 +31,36 @@
     }
   },
   "times": [
-    {"slug": "vendas-loja-devs", "nome": "vendas-loja-devs"},
-    {"slug": "vendas-loja-maintainers", "nome": "vendas-loja-maintainers"},
-    {"slug": "logistica-rotas-devs", "nome": "logistica-rotas-devs"},
-    {"slug": "plataforma", "nome": "Plataforma"}
+    {
+      "slug": "vendas-loja-devs",
+      "nome": "vendas-loja-devs"
+    },
+    {
+      "slug": "vendas-loja-maintainers",
+      "nome": "vendas-loja-maintainers"
+    },
+    {
+      "slug": "logistica-rotas-devs",
+      "nome": "logistica-rotas-devs"
+    },
+    {
+      "slug": "plataforma",
+      "nome": "Plataforma"
+    }
   ],
   "pacotes": [
-    {"nome": "loja-api", "tipo": "container", "visibilidade": "private", "repositorio": "vendas-loja-api"},
-    {"nome": "rotas-utils", "tipo": "npm", "visibilidade": "internal", "repositorio": null}
+    {
+      "nome": "loja-api",
+      "tipo": "container",
+      "visibilidade": "private",
+      "repositorio": "vendas-loja-api"
+    },
+    {
+      "nome": "rotas-utils",
+      "tipo": "npm",
+      "visibilidade": "internal",
+      "repositorio": null
+    }
   ],
   "repos": [
     {
@@ -36,9 +71,17 @@
       "descricao": "API da loja",
       "branch_padrao": "main",
       "pushed_at": "2026-11-20T10:00:00Z",
-      "arquivos": {"readme": true, "codeowners": true, "gitignore": true},
+      "arquivos": {
+        "readme": true,
+        "codeowners": true,
+        "gitignore": true
+      },
       "colaboradores_diretos": [],
-      "branches": ["main", "feature/carrinho", "fix/frete"],
+      "branches": [
+        "main",
+        "feature/carrinho",
+        "fix/frete"
+      ],
       "regras_branch_padrao": {
         "pr_obrigatorio": true,
         "aprovacoes": 1,
@@ -47,13 +90,69 @@
         "conversas_resolvidas": true,
         "bloqueia_force_push": true,
         "bloqueia_exclusao": true,
-        "checks_obrigatorios": ["Hermes CI"]
+        "checks_obrigatorios": [
+          "Hermes CI"
+        ],
+        "fontes": [
+          {
+            "origem": "ruleset",
+            "nome": "hermes-main",
+            "bypass": [],
+            "pr_obrigatorio": true,
+            "aprovacoes": 1,
+            "code_owners": true,
+            "descarta_aprovacoes": true,
+            "conversas_resolvidas": true,
+            "bloqueia_force_push": true,
+            "bloqueia_exclusao": true,
+            "checks": [
+              {
+                "contexto": "Hermes CI",
+                "app_id": null
+              }
+            ]
+          }
+        ],
+        "fontes_nao_lidas": []
       },
       "workflows": [
-        {"caminho": ".github/workflows/ci.yml", "usos": ["actions/checkout@11d5960a326750d5838078e36cf38b85af677262", "./.github/actions/build", "acme/eng/.github/workflows/ci.yml@hermes/v1.0.0"]}
+        {
+          "caminho": ".github/workflows/ci.yml",
+          "usos": [
+            "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "./.github/actions/build",
+            "acme/eng/.github/workflows/ci.yml@hermes/v1.0.0"
+          ]
+        }
       ],
-      "environments": [{"nome": "prod", "revisores": 1}, {"nome": "dev", "revisores": 0}],
-      "seguranca": {"secret_scanning": true, "push_protection": true, "dependabot_alerts": true, "dependabot_security_updates": true}
+      "environments": [
+        {
+          "nome": "prod",
+          "revisores": 1,
+          "impede_autoaprovacao": true,
+          "admins_podem_pular": false
+        },
+        {
+          "nome": "dev",
+          "revisores": 0,
+          "impede_autoaprovacao": null,
+          "admins_podem_pular": false
+        }
+      ],
+      "seguranca": {
+        "secret_scanning": true,
+        "push_protection": true,
+        "dependabot_alerts": true,
+        "dependabot_security_updates": true
+      },
+      "actions": [
+        {
+          "caminho": ".github/actions/build/action.yml",
+          "usos": [
+            "terceiro/build-action@v2"
+          ]
+        }
+      ]
     },
     {
       "nome": "vendas-loja-front",
@@ -63,9 +162,19 @@
       "descricao": "Front da loja",
       "branch_padrao": "main",
       "pushed_at": "2026-11-28T15:30:00Z",
-      "arquivos": {"readme": true, "codeowners": false, "gitignore": true},
-      "colaboradores_diretos": ["fulano"],
-      "branches": ["main", "feature/vitrine", "teste-do-joao"],
+      "arquivos": {
+        "readme": true,
+        "codeowners": false,
+        "gitignore": true
+      },
+      "colaboradores_diretos": [
+        "fulano"
+      ],
+      "branches": [
+        "main",
+        "feature/vitrine",
+        "teste-do-joao"
+      ],
       "regras_branch_padrao": {
         "pr_obrigatorio": true,
         "aprovacoes": 1,
@@ -74,13 +183,61 @@
         "conversas_resolvidas": false,
         "bloqueia_force_push": true,
         "bloqueia_exclusao": true,
-        "checks_obrigatorios": ["Hermes CI"]
+        "checks_obrigatorios": [
+          "Hermes CI"
+        ],
+        "fontes": [
+          {
+            "origem": "ruleset",
+            "nome": "hermes-main",
+            "bypass": [
+              {
+                "tipo": "OrganizationAdmin",
+                "id": null,
+                "modo": "always"
+              }
+            ],
+            "pr_obrigatorio": true,
+            "aprovacoes": 1,
+            "code_owners": false,
+            "descarta_aprovacoes": false,
+            "conversas_resolvidas": false,
+            "bloqueia_force_push": true,
+            "bloqueia_exclusao": true,
+            "checks": [
+              {
+                "contexto": "Hermes CI",
+                "app_id": null
+              }
+            ]
+          }
+        ],
+        "fontes_nao_lidas": []
       },
       "workflows": [
-        {"caminho": ".github/workflows/ci.yml", "usos": ["actions/checkout@11d5960a326750d5838078e36cf38b85af677262", "actions/setup-node@v4"]}
+        {
+          "caminho": ".github/workflows/ci.yml",
+          "usos": [
+            "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "actions/setup-node@v4"
+          ]
+        }
       ],
-      "environments": [{"nome": "production", "revisores": 2}],
-      "seguranca": {"secret_scanning": true, "push_protection": true, "dependabot_alerts": true, "dependabot_security_updates": false}
+      "environments": [
+        {
+          "nome": "production",
+          "revisores": 2,
+          "impede_autoaprovacao": true,
+          "admins_podem_pular": true
+        }
+      ],
+      "seguranca": {
+        "secret_scanning": true,
+        "push_protection": true,
+        "dependabot_alerts": true,
+        "dependabot_security_updates": false
+      },
+      "actions": []
     },
     {
       "nome": "logistica-rotas-worker",
@@ -90,9 +247,16 @@
       "descricao": "Calcula as rotas de entrega",
       "branch_padrao": "main",
       "pushed_at": "2026-10-02T08:00:00Z",
-      "arquivos": {"readme": true, "codeowners": true, "gitignore": true},
+      "arquivos": {
+        "readme": true,
+        "codeowners": true,
+        "gitignore": true
+      },
       "colaboradores_diretos": [],
-      "branches": ["main", "hotfix/timeout"],
+      "branches": [
+        "main",
+        "hotfix/timeout"
+      ],
       "regras_branch_padrao": {
         "pr_obrigatorio": true,
         "aprovacoes": 0,
@@ -101,13 +265,49 @@
         "conversas_resolvidas": false,
         "bloqueia_force_push": false,
         "bloqueia_exclusao": true,
-        "checks_obrigatorios": []
+        "checks_obrigatorios": [],
+        "fontes": [
+          {
+            "origem": "ruleset",
+            "nome": "hermes-main",
+            "bypass": [],
+            "pr_obrigatorio": true,
+            "aprovacoes": 0,
+            "code_owners": false,
+            "descarta_aprovacoes": true,
+            "conversas_resolvidas": false,
+            "bloqueia_force_push": false,
+            "bloqueia_exclusao": true,
+            "checks": []
+          }
+        ],
+        "fontes_nao_lidas": []
       },
       "workflows": [
-        {"caminho": ".github/workflows/deploy.yml", "usos": ["actions/checkout@11d5960a326750d5838078e36cf38b85af677262", "terceiro/deploy-action@main", "docker://alpine:3.20"]}
+        {
+          "caminho": ".github/workflows/deploy.yml",
+          "usos": [
+            "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "terceiro/deploy-action@main",
+            "docker://alpine:3.20"
+          ]
+        }
       ],
-      "environments": [{"nome": "prod", "revisores": 0}],
-      "seguranca": {"secret_scanning": false, "push_protection": false, "dependabot_alerts": false, "dependabot_security_updates": false}
+      "environments": [
+        {
+          "nome": "prod",
+          "revisores": 0,
+          "impede_autoaprovacao": null,
+          "admins_podem_pular": true
+        }
+      ],
+      "seguranca": {
+        "secret_scanning": false,
+        "push_protection": false,
+        "dependabot_alerts": false,
+        "dependabot_security_updates": false
+      },
+      "actions": []
     },
     {
       "nome": "cross-infra-rede",
@@ -117,9 +317,15 @@
       "descricao": "Infraestrutura de rede como código",
       "branch_padrao": "main",
       "pushed_at": "2026-06-15T12:00:00Z",
-      "arquivos": {"readme": true, "codeowners": true, "gitignore": true},
+      "arquivos": {
+        "readme": true,
+        "codeowners": true,
+        "gitignore": true
+      },
       "colaboradores_diretos": [],
-      "branches": ["main"],
+      "branches": [
+        "main"
+      ],
       "regras_branch_padrao": {
         "pr_obrigatorio": true,
         "aprovacoes": 2,
@@ -128,11 +334,45 @@
         "conversas_resolvidas": true,
         "bloqueia_force_push": true,
         "bloqueia_exclusao": true,
-        "checks_obrigatorios": ["Hermes CI", "plan"]
+        "checks_obrigatorios": [
+          "Hermes CI",
+          "plan"
+        ],
+        "fontes": [
+          {
+            "origem": "ruleset",
+            "nome": "hermes-main",
+            "bypass": [],
+            "pr_obrigatorio": true,
+            "aprovacoes": 2,
+            "code_owners": true,
+            "descarta_aprovacoes": true,
+            "conversas_resolvidas": true,
+            "bloqueia_force_push": true,
+            "bloqueia_exclusao": true,
+            "checks": [
+              {
+                "contexto": "Hermes CI",
+                "app_id": null
+              },
+              {
+                "contexto": "plan",
+                "app_id": null
+              }
+            ]
+          }
+        ],
+        "fontes_nao_lidas": []
       },
       "workflows": [],
       "environments": [],
-      "seguranca": {"secret_scanning": true, "push_protection": true, "dependabot_alerts": null, "dependabot_security_updates": null}
+      "seguranca": {
+        "secret_scanning": true,
+        "push_protection": true,
+        "dependabot_alerts": null,
+        "dependabot_security_updates": null
+      },
+      "actions": []
     },
     {
       "nome": "velho_app",
@@ -142,13 +382,20 @@
       "descricao": null,
       "branch_padrao": "master",
       "pushed_at": "2024-05-10T09:00:00Z",
-      "arquivos": {"readme": false, "codeowners": false, "gitignore": true},
+      "arquivos": {
+        "readme": false,
+        "codeowners": false,
+        "gitignore": true
+      },
       "colaboradores_diretos": null,
-      "branches": ["master"],
+      "branches": [
+        "master"
+      ],
       "regras_branch_padrao": null,
       "workflows": [],
       "environments": [],
-      "seguranca": null
+      "seguranca": null,
+      "actions": []
     },
     {
       "nome": "logistica-antigo-api",
@@ -158,13 +405,20 @@
       "descricao": "API antiga de logística (substituída)",
       "branch_padrao": "master",
       "pushed_at": "2023-01-20T10:00:00Z",
-      "arquivos": {"readme": true, "codeowners": false, "gitignore": true},
+      "arquivos": {
+        "readme": true,
+        "codeowners": false,
+        "gitignore": true
+      },
       "colaboradores_diretos": [],
-      "branches": ["master"],
+      "branches": [
+        "master"
+      ],
       "regras_branch_padrao": null,
       "workflows": [],
       "environments": [],
-      "seguranca": null
+      "seguranca": null,
+      "actions": []
     },
     {
       "nome": ".github",
@@ -174,13 +428,38 @@
       "descricao": "Perfil e modelos da org",
       "branch_padrao": "main",
       "pushed_at": "2025-03-01T10:00:00Z",
-      "arquivos": {"readme": true, "codeowners": false, "gitignore": false},
+      "arquivos": {
+        "readme": true,
+        "codeowners": false,
+        "gitignore": false
+      },
       "colaboradores_diretos": [],
-      "branches": ["main"],
+      "branches": [
+        "main"
+      ],
       "regras_branch_padrao": null,
       "workflows": [],
       "environments": [],
-      "seguranca": null
+      "seguranca": null,
+      "actions": []
+    }
+  ],
+  "referencias": [
+    {
+      "alvo": "acme/eng",
+      "ref": "hermes/v1.0.0",
+      "tipo": "tag",
+      "protecoes": [
+        {
+          "nome": "hermes-tags",
+          "regras": [
+            "deletion",
+            "non_fast_forward",
+            "update"
+          ],
+          "bypass": []
+        }
+      ]
     }
   ]
 }

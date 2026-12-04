@@ -34,3 +34,9 @@ variable "configuracoes" {
     error_message = "configuracoes vazio: sem regra imposta, este módulo não deve ser chamado."
   }
 }
+
+variable "trava" {
+  description = "Vazia = pode aplicar. Na simulação a raiz passa um valor que só existe no apply, e o recurso se recusa a ser gravado."
+  type        = string
+  default     = ""
+}

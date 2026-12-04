@@ -5,7 +5,7 @@ import data.hermes.lib.comum
 
 esperada := object.get(comum.parametros, "branch_padrao", "main")
 
-achados contains {"alvo": comum.alvo_repo(repo), "mensagem": comum.nao_verificavel("a branch padrão")} if {
+achados contains comum.duvida(comum.alvo_repo(repo), "a branch padrão") if {
 	some repo in comum.repos_auditados
 	object.get(repo, "branch_padrao", null) == null
 }

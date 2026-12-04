@@ -3,6 +3,9 @@ package hermes.checagens.org_criacao_repos
 
 import data.hermes.lib.comum
 
+# Só olha a org: não depende de a lista de repositórios estar completa.
+usa_repos := false
+
 campos := {
 	"members_can_create_repositories": "repositórios",
 	"members_can_create_private_repositories": "repositórios privados",
@@ -12,9 +15,10 @@ campos := {
 
 restrito if object.get(comum.config_camada, "criacao_por_membros", false) == false
 
-achados contains {"alvo": comum.alvo_org, "mensagem": comum.nao_verificavel(sprintf("se membros podem criar %s", [descricao]))} if {
+achados contains comum.duvida(comum.alvo_org, sprintf("se membros podem criar %s", [descricao])) if {
 	restrito
 	some campo, descricao in campos
+	not sem_internos(campo)
 	object.get(input.org, campo, null) == null
 }
 
@@ -22,4 +26,11 @@ achados contains {"alvo": comum.alvo_org, "mensagem": sprintf("membros podem cri
 	restrito
 	some campo, descricao in campos
 	input.org[campo] == true
+}
+
+# Repositório interno só existe em org de enterprise: fora dela a API não traz o campo.
+sem_internos("members_can_create_internal_repositories") if {
+	plano := object.get(input.org, "plano", null)
+	is_string(plano)
+	plano != "enterprise"
 }
